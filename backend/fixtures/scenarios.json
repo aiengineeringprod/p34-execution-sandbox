@@ -1,0 +1,399 @@
+[
+  {
+    "id": "S01-echo-literal",
+    "kind": "positive",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "hello",
+        "; echo pwned"
+      ],
+      "deadline_seconds": 1.0
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "stdout": "hello ; echo pwned\n"
+    }
+  },
+  {
+    "id": "S02-python-sum",
+    "kind": "positive",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "print(sum(range(10)))"
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "termination": "completed",
+      "stdout": "45\n"
+    }
+  },
+  {
+    "id": "S03-nonzero-exit-is-completed",
+    "kind": "positive",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "raise SystemExit(4)"
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "termination": "nonzero_exit"
+    }
+  },
+  {
+    "id": "S04-unknown-command-rejected",
+    "kind": "negative",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "/"
+      ],
+      "code": null
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "COMMAND_NOT_ALLOWED",
+      "attempts": 0
+    }
+  },
+  {
+    "id": "S05-partner-python-not-granted",
+    "kind": "negative",
+    "principal": "partner",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "print(1)"
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "COMMAND_NOT_ALLOWED"
+    }
+  },
+  {
+    "id": "S06-partner-deadline-over-cap",
+    "kind": "negative",
+    "principal": "partner",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "x"
+      ],
+      "code": null,
+      "deadline_seconds": 4.0
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "LIMIT_EXCEEDED"
+    }
+  },
+  {
+    "id": "S07-echo-refuses-code",
+    "kind": "negative",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [],
+      "code": "print(1)"
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "ARGUMENTS_NOT_ALLOWED"
+    }
+  },
+  {
+    "id": "S08-echo-21-args-refused-at-schema",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a",
+        "a"
+      ],
+      "code": null
+    },
+    "expect": {
+      "http": 422,
+      "error_code": "VALIDATION_FAILED"
+    }
+  },
+  {
+    "id": "S09-python-refuses-args",
+    "kind": "negative",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "args": [
+        "-c",
+        "print(1)"
+      ],
+      "code": "print(1)"
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "ARGUMENTS_NOT_ALLOWED"
+    }
+  },
+  {
+    "id": "S10-viewer-cannot-simulate",
+    "kind": "negative",
+    "principal": "viewer",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "x"
+      ],
+      "code": null,
+      "simulate": "spawn_fail_once"
+    },
+    "expect": {
+      "http": 403,
+      "error_code": "SIMULATION_NOT_PERMITTED"
+    }
+  },
+  {
+    "id": "S11-docker-not-enabled",
+    "kind": "negative",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "x"
+      ],
+      "code": null,
+      "runner": "docker"
+    },
+    "expect": {
+      "http": 201,
+      "status": "rejected",
+      "error_code": "RUNNER_NOT_ENABLED"
+    }
+  },
+  {
+    "id": "S12-deadline-kills-loop",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "while True:\n    pass",
+      "deadline_seconds": 0.5
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "timeout",
+      "error_code": "SANDBOX_TIMEOUT"
+    }
+  },
+  {
+    "id": "S13-code-4000-chars-accepted",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "@REPEAT_4000"
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "termination": "completed"
+    }
+  },
+  {
+    "id": "S14-code-4001-chars-refused",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "@REPEAT_4001"
+    },
+    "expect": {
+      "http": 422,
+      "error_code": "VALIDATION_FAILED"
+    }
+  },
+  {
+    "id": "S15-output-cap-kills",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "print('A' * 1000)",
+      "max_output_bytes": 256
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "output_limit",
+      "error_code": "OUTPUT_LIMIT_EXCEEDED"
+    }
+  },
+  {
+    "id": "S16-learning-lab-deadline-10s-accepted",
+    "kind": "boundary",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "print('ok')",
+      "deadline_seconds": 10.0
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "stdout": "ok\n"
+    }
+  },
+  {
+    "id": "S17-fork-bomb-contained",
+    "kind": "adversarial",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "import os\nwhile True:\n    os.fork()",
+      "deadline_seconds": 2.0
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "policy_violation",
+      "error_code": "SANDBOX_POLICY_VIOLATION"
+    }
+  },
+  {
+    "id": "S18-network-connect-blocked",
+    "kind": "adversarial",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "import socket\ns = socket.socket()\ns.connect(('192.0.2.1', 80))"
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "policy_violation",
+      "error_code": "SANDBOX_POLICY_VIOLATION"
+    }
+  },
+  {
+    "id": "S19-read-outside-roots-blocked",
+    "kind": "adversarial",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "print(open('/etc/passwd').read()[:20])"
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "policy_violation",
+      "error_code": "SANDBOX_POLICY_VIOLATION"
+    }
+  },
+  {
+    "id": "S20-write-escape-blocked",
+    "kind": "adversarial",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "python",
+      "code": "open('../escape.txt', 'w').write('x')"
+    },
+    "expect": {
+      "http": 201,
+      "status": "killed",
+      "termination": "policy_violation",
+      "error_code": "SANDBOX_POLICY_VIOLATION"
+    }
+  },
+  {
+    "id": "S21-recovers-after-one-spawn-failure",
+    "kind": "positive",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "retry"
+      ],
+      "code": null,
+      "simulate": "spawn_fail_once"
+    },
+    "expect": {
+      "http": 201,
+      "status": "completed",
+      "attempts": 2,
+      "stdout": "retry\n"
+    }
+  },
+  {
+    "id": "S22-lost-result-is-unknown-outcome",
+    "kind": "negative",
+    "principal": "operator",
+    "request": {
+      "purpose": "Analyst checks a sandboxed snippet",
+      "command": "echo",
+      "args": [
+        "x"
+      ],
+      "code": null,
+      "simulate": "lost_after_start"
+    },
+    "expect": {
+      "http": 201,
+      "status": "unknown_outcome",
+      "error_code": "SANDBOX_OUTCOME_UNKNOWN",
+      "attempts": 1
+    }
+  }
+]
