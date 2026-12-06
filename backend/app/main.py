@@ -142,7 +142,14 @@ def create_app(
             "Idempotency-Key. Denials return 201 with status rejected, not an HTTP error."
         ),
         lifespan=lifespan,
-        responses={code: {"model": ErrorResponse} for code in (401, 403, 404, 409, 413, 422, 429, 500)},
+        responses={
+            code: {"model": ErrorResponse, "description": description}
+            for code, description in (
+                (401, "Unauthorized"), (403, "Forbidden"), (404, "Not Found"), (409, "Conflict"),
+                (413, "Content Too Large"), (422, "Unprocessable Content"),
+                (429, "Too Many Requests"), (500, "Internal Server Error"),
+            )
+        },
         swagger_ui_parameters={"persistAuthorization": False},
         openapi_tags=[
             {"name": "Executions", "description": "Submit a command to a sandbox and read its records."},

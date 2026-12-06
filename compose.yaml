@@ -18,7 +18,9 @@ services:
       retries: 20
     restart: unless-stopped
   api:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+asyncpg://p34:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p34
       AUTH_KEYS: '{"${P34_API_KEY:?Set P34_API_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"local-engineer","role":"operator"},"${P34_VIEWER_KEY:?Set P34_VIEWER_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"support-viewer","role":"viewer"},"${P34_PARTNER_KEY:?Set P34_PARTNER_KEY in .env}":{"tenant_id":"partner-tenant","caller_id":"partner-agent","role":"viewer"}}'
@@ -61,7 +63,8 @@ services:
     profiles: [test]
   tests:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
       target: test
     profiles: [test]
     environment:

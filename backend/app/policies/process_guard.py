@@ -37,6 +37,8 @@ _TEMPLATE = r"""
 import os as _os
 import sys as _sys
 
+# Isolated mode ignores PYTHONDONTWRITEBYTECODE; imports must not write outside the workspace.
+_sys.dont_write_bytecode = True
 _WS = _os.path.realpath(_sys.argv[1])
 _CODE = _sys.argv[2]
 _BLOCKED = frozenset(__BLOCKED__)

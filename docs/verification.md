@@ -1,5 +1,41 @@
 # Verification
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **130 backend, 15 frontend and 9 browser tests**,
+with no skipped tests and successful owned-stack cleanup. This includes the Linux
+address-space limit case previously skipped on macOS. Targeted Ruff checks passed
+for both changed backend modules.
+
+The shared Python guard explicitly disables bytecode writes because isolated mode
+ignores `PYTHONDONTWRITEBYTECODE`. Importing `subprocess` now reaches the intended
+spawn denial rather than failing first on an attempted interpreter-cache write.
+The existing containment regression passes. The root-context test image includes
+the committed OpenAPI snapshot, and explicit HTTP error descriptions preserve
+parity across Python versions. Failed attempts and redacted logs remain recorded.
+
+Twelve working captures are refreshed in `docs/screenshots/` and linked from the
+README. The mandatory screenshot hook checks bounded subprocess execution,
+policy refusal, guard containment, unknown outcome, live code/API content, quiz
+grading and phone-width overflow of at most one pixel. Neither browser helper reads
+`.env`; process credentials and output directories are supplied by the runner.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p34-browser-release/results.json).
+Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p34 --browser
+```
+
+This is source-fingerprinted fixture worktree evidence using temporary databases.
+The subprocess sandbox runs inside the API container; the opt-in nested Docker
+runner was not executed, and no Docker socket was mounted. Clean-checkout
+reproduction, hosted Actions, live Azure deployment, sustained capacity and
+independent security acceptance remain unverified. Existing databases were preserved.
+
+## Historical native verification
+
 This file maps the PRD's functional requirements and acceptance criteria to tests, and records what was
 run in the build environment (macOS, Apple Silicon, native Python 3.14 and Node 26, native PostgreSQL 17 on
 127.0.0.1:55458). It also lists what was not verified. Nothing here is a production certification.

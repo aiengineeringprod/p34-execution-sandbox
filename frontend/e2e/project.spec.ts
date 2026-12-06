@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 
-const apiKey = process.env.P34_E2E_KEY || "";
+const apiKey = process.env.P34_OPERATOR_KEY || process.env.P34_API_KEY || process.env.P34_E2E_KEY || "";
 
 async function connect(page: import("@playwright/test").Page) {
   await page.goto("/");
@@ -9,7 +10,13 @@ async function connect(page: import("@playwright/test").Page) {
   await expect(page.getByRole("button", { name: "Allowed: Python snippet" })).toBeVisible();
 }
 
-test.skip(!apiKey, "Set P34_E2E_KEY to the operator API key from .env");
+test.beforeAll(() => {
+  if (!apiKey) throw new Error("P34_OPERATOR_KEY is required for operator browser scenarios");
+});
+
+test.afterAll(() => {
+  execFileSync(process.execPath, ["scripts/screenshots.mjs"], { stdio: "pipe", env: process.env });
+});
 
 test("an allowed Python run completes and shows its captured output", async ({ page }) => {
   await connect(page);

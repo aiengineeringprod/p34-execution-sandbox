@@ -1,0 +1,13 @@
+**
+!backend/
+!backend/pyproject.toml
+!backend/app/
+!backend/app/**
+!backend/fixtures/
+!backend/fixtures/**
+!backend/tests/
+!backend/tests/**
+!api/
+!api/openapi.json
+**/__pycache__/
+**/*.pyc

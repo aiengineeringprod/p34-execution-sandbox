@@ -19,9 +19,15 @@ Swagger is at
 Run the test profile with `docker compose --profile test run --rm tests` and
 `docker compose --profile test run --rm ui-tests`.
 
-**Status of this run:** the Docker engine did not respond in the build environment, so
-`docker compose config` and `docker compose up` were **not executed**. The Compose file is written
-to the standard but is unverified. The same stack was run natively instead (see Verification).
+The backend image builds from the project root with a restrictive `.dockerignore`.
+Only the test stage includes the committed OpenAPI snapshot, so the contract-parity
+test runs inside the image. The shared Python guard disables import bytecode writes
+explicitly: isolated mode ignores the corresponding environment variable.
+OpenAPI error descriptions are explicit so Python's changing HTTP reason phrases
+do not change the published contract.
+
+**Verification status:** current fixture container evidence and its limits are in
+[docs/verification.md](docs/verification.md). The earlier native run is retained as historical evidence.
 
 ## Screenshots
 
@@ -83,7 +89,7 @@ cd backend && python -m pytest -q                                   # unit, cont
 TEST_DATABASE_URL=postgresql+asyncpg://p34:...@127.0.0.1:5432/p34_test python -m pytest -q   # adds Postgres
 cd frontend && npm run typecheck && npm test && npm run build
 P34_E2E_KEY=<operator key> npm run test:e2e                          # Playwright, against the running UI
-node scripts/screenshots.mjs                                         # refreshes docs/screenshots
+P34_OPERATOR_KEY=<operator key> node scripts/screenshots.mjs          # refreshes docs/screenshots; never reads .env
 python3 eval/latency_bench.py --runs 60 --workload python           # p50/p95/p99 against the live API
 ```
 
@@ -136,12 +142,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p34
+python3 .github/scripts/compose_ci.py --project-id p34 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
